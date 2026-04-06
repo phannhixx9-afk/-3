@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小米游园会</title>
+    
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 引入 React 和 ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- 引入 Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* 隐藏滚动条 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* 波点背景图案 */
+        .bg-dots {
+            background-color: #FAFAFA;
+            background-image: radial-gradient(#E5E7EB 1.5px, transparent 1.5px);
+            background-size: 20px 20px;
+        }
+
+        /* 弹窗动画 */
+        @keyframes popup {
+            0% { opacity: 0; transform: translateY(100%); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-popup {
+            animation: popup 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 卡片入场动画 */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* 适配移动端点击高亮 */
+        * { -webkit-tap-highlight-color: transparent; }
+
+        body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const Star = ({ className }) => (
+          <svg className={`absolute fill-[#FF7A22] ${className}`} viewBox="0 0 24 24">
+            <path d="M12 0C12 8 16 12 24 12C16 12 12 16 12 24C12 16 8 12 0 12C8 12 12 8 12 0Z" />
+          </svg>
+        );
+
+        const spotsData = {
+          "水池": { title: "无限循环水池", sub: "A栋门口", desc: "8 字形水景象征着无限意蕴，设计独具巧思：既呼应小米 2016 年发布的 MIUI8 系统，也对应公园的八栋建筑，更传递出 “永远相信美好的事情即将发生” 的美好期许。", src: "images/水池.jpg" },
+          "猪": { title: "风口上的猪", sub: "G栋星巴克门口", desc: "造型可爱的飞猪雕塑，得名 “风口上的猪”，呼应雷军的经典名言：只要站在台风口，猪都能飞起来。这句箴言被创业者广为传颂，而背后的核心内涵更为重要：创业者要深耕思考，找准推动发展的趋势，借助趋势加持，凭借自身努力，便能实现更高飞跃，这也是对小米团队的深刻指引。", src: "images/猪.jpg" },
+          "MIUI": { title: "MIUI雕塑", sub: "喜茶门口", desc: "MIUI 雕塑由艺术家郑璐创作，采用不锈钢手工锻造、电镀上色，以单个汉字拼接而成，是一座可阅读的 “文字雕塑”MIUI。2010 年 8 月 16 日，MIUI 首个测试版发布MIUI；到 2022 年，MIUI 即将走过 12 年。小米特邀郑璐，将早期 100 名核心用户 ID完整融入作品，字形与背后故事相互呼应，以此致敬与感谢这批 “梦想赞助商”。作品也因此得名：小米 100 名梦想赞助商。", src: "images/MIUI.jpg" },
+          "AREYOUOK": { title: "ARE YOU OK", sub: "E栋旁", desc: "这座造型别致的 OK 手势雕塑，灵感源自 2015 年雷军于印度举办的小米发布会。登台与当地米粉互动时，他脱口而出的 “你还好吗”，瞬间将现场氛围推向高潮。这段名场面视频传回国内后迅速登上热搜，还被 B 站 UP 主改编为动感的音乐视频，雷军也因此成为全网熟知的 B 站 “知名歌手”。该雕塑既定格了雷军与海外米粉的温馨互动瞬间，也象征着小米致力于为全球米粉打造更优质、更动人的产品。", src: "images/AREYOUOK.jpg" },
+          "时光胶囊": { title: "时光胶囊—奋斗广场", sub: "D栋附近", desc: "2010 年 4 月 6 日，小米正式成立，历经八年耕耘，于 2018 年 7 月 9 日在港交所成功上市。创业第九年，小米跻身世界 500 强，成为全球最年轻的 500 强企业，这份成就离不开每一位小米人的拼搏奋斗。佳绩的背后，是小米始终坚守的真诚与热爱。品牌秉持着让全球每个人都能享受科技带来的美好生活的愿景，恪守 “永远相信美好的事情即将发生” 的信念。广场上的姓名砖，镌刻着 2020 年在岗的 58 位创业者、十年间的 100 位优秀贡献者，以及 8 位联合创始人与集团在职高管的姓名。2010 至 2020 年，是小米热血奋进的创业十年，这百余位先行者为小米奔赴星辰大海筑牢根基。展望下一个十年，小米期盼汇聚更多同行者，共赴壮阔前程，让创业者的光芒永不熄灭。", src: "images/时光胶囊.jpg" },
+          "米兔森林": { title: "米兔森林", sub: "下沉广场—清河食堂", desc: "米兔森林雕塑由小米设计团队联袂湖北美术学院雕塑系共同创作，采用镜面不锈钢手工锻造而成。雕塑中体量最大的米兔象征小米初心，借助镜面反射衍生出形态各异的米兔群像，寓意着小米一路成长的历程与放眼未来的远见。雕塑底座搭载千余个发光 LED 光模块，模块内置环境光传感器、LED 芯片与控制器，可感知光源并触发启动。当环境光强度达到阈值，底座 LED 模组便会点亮，并联动周边模组依次发光，形成扩散传导的效果，复刻光的多米诺骨牌效应，在夜晚构筑出浪漫的萤火虫森林景观。游客可使用小米手机闪光灯、小米手电筒完成激活操作。从电路选型到嵌入式软件设计，该雕塑核心技术均为小米自主知识产权，生动诠释了小米以科技点亮美好生活的愿景。", src: "images/米兔森林.jpg" },
+        };
+
+        function App() {
+          const [selectedSpot, setSelectedSpot] = useState(null);
+
+          return (
+            <div className="w-full min-h-screen bg-dots relative flex flex-col">
+              
+              {/* 顶部 Hero 区 */}
+              <div className="relative pt-12 pb-8 px-6 bg-white rounded-b-[40px] shadow-sm z-20">
+                <Star className="w-5 h-5 top-10 right-10 opacity-40" />
+                <div className="flex items-center justify-between">
+                    <div>
+                        <div className="inline-block bg-orange-100 text-orange-600 px-3 py-1 rounded-full text-[10px] font-bold mb-2">
+                            ✨ 小米「熔计划」
+                        </div>
+                        <h1 className="text-3xl font-black text-gray-900 tracking-tight leading-tight">
+                            欢迎来到<br/>
+                            <span className="text-[#FF7A22]">小米游园会</span>
+                        </h1>
+                        <p className="mt-2 text-gray-500 text-xs font-medium">跟着我们一起参观打卡吧！</p>
+                    </div>
+                    <div className="w-[85px] h-[85px] relative animate-bounce" style={{animationDuration: '4s'}}>
+                        <div className="absolute inset-0 bg-[#FF7A22] opacity-10 rounded-full blur-xl"></div>
+                        <img src="images/孩子骑着猪.png" 
+                             className="w-full h-full object-contain relative z-10" 
+                             alt="孩子骑着猪" 
+                             onError={(e) => { e.target.onerror = null; e.target.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='50%' x='50%' dominant-baseline='middle' text-anchor='middle' font-size='50'%3E👤%3C/text%3E%3C/svg%3E" }} />
+                    </div>
+                </div>
+              </div>
+
+              {/* 列表区 */}
+              <div className="relative mt-6 px-5 pb-12 flex-1">
+                <div className="absolute left-[37px] top-6 bottom-10 w-0.5 border-l-2 border-dashed border-[#FF7A22] opacity-20"></div>
+
+                <div className="flex flex-col gap-6">
+                    {Object.entries(spotsData).map(([key, data], index) => (
+                        <div key={key} className="relative z-10 flex items-start fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-white border-[3px] border-[#FFD5B8] flex items-center justify-center shadow-sm mt-4">
+                                <div className="w-2.5 h-2.5 bg-[#FF7A22] rounded-full"></div>
+                            </div>
+
+                            <div 
+                                className="ml-4 flex-1 bg-white rounded-[28px] p-3 shadow-sm border border-gray-100 active:scale-[0.97] transition-all"
+                                onClick={() => setSelectedSpot(key)}
+                            >
+                                <div className="relative h-44 rounded-[22px] overflow-hidden bg-gray-50">
+                                    <img 
+                                        src={data.src} 
+                                        className="w-full h-full object-cover" 
+                                        alt={data.title}
+                                        onError={(e) => { e.target.onerror = null; e.target.src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="; }}
+                                    />
+                                    <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md text-[#FF7A22] text-[10px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+                                        📍 {data.sub}
+                                    </div>
+                                </div>
+                                <div className="pt-3 pb-1 px-2 flex justify-between items-center">
+                                    <h3 className="text-base font-black text-gray-800">{data.title}</h3>
+                                    <div className="w-7 h-7 rounded-full bg-orange-50 text-[#FF7A22] flex items-center justify-center text-xs font-bold">→</div>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+              </div>
+
+              {/* 全屏信息弹窗 */}
+              {selectedSpot && (
+                <div className="fixed inset-0 z-[100] flex items-end justify-center">
+                  <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setSelectedSpot(null)}></div>
+                  <div className="relative w-full max-w-2xl bg-white rounded-t-[40px] shadow-2xl animate-popup overflow-hidden">
+                    <div className="relative h-72">
+                        <img 
+                            src={spotsData[selectedSpot].src} 
+                            className="w-full h-full object-cover" 
+                            onError={(e) => { e.target.onerror = null; e.target.src = "data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="; }} 
+                        />
+                        <button onClick={() => setSelectedSpot(null)} className="absolute top-6 right-6 bg-black/20 backdrop-blur-md text-white rounded-full w-10 h-10 flex items-center justify-center font-bold">✕</button>
+                    </div>
+                    <div className="px-8 py-8">
+                        <h2 className="text-2xl font-black text-gray-900 mb-2">{spotsData[selectedSpot].title}</h2>
+                        <div className="inline-block bg-gray-100 text-gray-500 text-[11px] font-bold px-3 py-1.5 rounded-full mb-6">📍 {spotsData[selectedSpot].sub}</div>
+                        <div className="max-h-[35vh] overflow-y-auto no-scrollbar relative">
+                            <p className="text-gray-600 text-[15px] leading-[1.8] text-justify tracking-wide pb-10">
+                                {spotsData[selectedSpot].desc}
+                            </p>
+                            <div className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white to-transparent pointer-events-none"></div>
+                        </div>
+                        <div className="pt-6 border-t border-gray-100 flex flex-col items-center">
+                            <span className="text-gray-300 text-[9px] font-bold tracking-[0.2em] uppercase">Xiaomi Campus Tour</span>
+                            <div className="w-10 h-1 bg-orange-100 rounded-full mt-2"></div>
+                        </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
